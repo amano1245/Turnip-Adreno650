@@ -94,7 +94,8 @@ meson setup "$MESA_DIR/build" \
     -Dvideo-codecs= \
     -Dvulkan-drivers=freedreno \
     -Dvulkan-beta=true \
-    -Dfreedreno-kmds=kgsl
+    -Dfreedreno-kmds=kgsl \
+    "$MESA_DIR"
 
 log "Compiling Turnip"
 ninja -C "$MESA_DIR/build"
