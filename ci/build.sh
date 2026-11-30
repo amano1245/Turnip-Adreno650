@@ -78,7 +78,7 @@ NATIVE
 
 rm -rf "$MESA_DIR/build" "$INSTALL"
 log "Configuring Mesa for Android ARM64 / KGSL / Vulkan Freedreno"
-meson setup "$MESA_DIR/build" \
+meson setup "$MESA_DIR/build" "$MESA_DIR" \
     --cross-file "$WORK/android-aarch64.txt" \
     --native-file "$WORK/native.txt" \
     --prefix "$INSTALL" \
@@ -94,8 +94,7 @@ meson setup "$MESA_DIR/build" \
     -Dvideo-codecs= \
     -Dvulkan-drivers=freedreno \
     -Dvulkan-beta=true \
-    -Dfreedreno-kmds=kgsl \
-    "$MESA_DIR"
+    -Dfreedreno-kmds=kgsl
 
 log "Compiling Turnip"
 ninja -C "$MESA_DIR/build"
