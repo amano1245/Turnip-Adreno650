@@ -132,7 +132,7 @@ meta = {
 }
 with open(path, "w", encoding="utf-8") as f:
     json.dump(meta, f, indent=2)
-    f.write("\\n")
+    f.write("\n")
 PY
 
 ZIP="$OUT/Turnip-POCO-F3-Adreno650-Mesa-$MESA_VERSION-$MESA_SHORT.zip"
