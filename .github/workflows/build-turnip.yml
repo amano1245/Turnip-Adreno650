@@ -1,0 +1,52 @@
+name: Build Turnip for POCO F3
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/build-turnip.yml"
+      - "ci/**"
+      - "README.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: turnip-poco-f3-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    steps:
+      - name: Checkout build configuration
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends git curl unzip zip ninja-build flex bison glslang-tools pkg-config python3-pip
+          python3 -m pip install --user --break-system-packages --upgrade meson mako pyyaml packaging
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Build upstream Turnip for Android ARM64
+        env:
+          NDK_VERSION: r28c
+          ANDROID_API: "33"
+          MESA_REF: main
+          WORKDIR: ${{ runner.temp }}/turnip-work
+          OUT_DIR: ${{ runner.temp }}/turnip-out
+        run: bash ci/build.sh
+
+      - name: Upload driver ZIP and build records
+        uses: actions/upload-artifact@v4
+        with:
+          name: Turnip-POCO-F3-Adreno650-${{ github.run_number }}
+          path: |
+            ${{ runner.temp }}/turnip-out/Turnip-POCO-F3-Adreno650-*.zip
+            ${{ runner.temp }}/turnip-out/Turnip-POCO-F3-Adreno650-*.zip.sha256
+            ${{ runner.temp }}/turnip-out/build-info.txt
+          if-no-files-found: error
+          retention-days: 30
